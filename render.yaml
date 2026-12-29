@@ -1,0 +1,14 @@
+# Render free web service. Set SIGN_SPEAK_API_KEY in the Render dashboard
+# (Environment tab) — never commit the key.
+services:
+  - type: web
+    name: veyra
+    runtime: node
+    plan: free
+    buildCommand: echo "no build step"
+    startCommand: node server.js
+    envVars:
+      - key: SIGN_SPEAK_API_KEY
+        sync: false
+      - key: SIGN_SPEAK_MODEL
+        value: iris.5.glance

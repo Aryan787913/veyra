@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veyra — the two-way counter</title>
+<meta name="description" content="A Deaf customer signs. Staff read it. Staff reply, and a signing avatar signs back. Built on the Sign-Speak IRIS 5 API.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3EV%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#conversation">Skip to conversation</a>
+<header class="topbar">
+  <div class="brand"><span class="logo" aria-hidden="true">V</span>
+    <div><strong>Veyra</strong><span>the two-way counter</span></div>
+  </div>
+  <div class="top-actions">
+    <span id="modePill" class="pill" role="status">Checking live mode…</span>
+    <button id="textSizeBtn" class="btn ghost" type="button" aria-pressed="false">Bigger text</button>
+    <button id="settingsBtn" class="btn ghost" type="button" aria-haspopup="dialog">Settings</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>A Deaf customer signs.<br>Staff just read it.</h1>
+    <p class="lede">Veyra sits on a clinic, pharmacy, transit or government counter. Signing becomes big, clear text for staff. Staff tap or type a reply, and a signing avatar signs it back — powered by Sign-Speak IRIS&nbsp;5.</p>
+    <div class="hero-actions">
+      <button id="sampleBtn" class="btn primary big" type="button">▶ Run the 30-second sample</button>
+      <a class="btn ghost big" href="#counter">Open the counter</a>
+    </div>
+    <p class="honest">Sample mode uses clearly labelled sample text, so anyone can see the full flow with no camera and no key. Live mode calls the real Sign-Speak API.</p>
+  </section>
+
+  <section id="counter" class="counter" aria-label="Two-way counter">
+    <!-- Customer side -->
+    <article class="panel" aria-labelledby="customerH">
+      <header><span class="step">1</span><div><h2 id="customerH">Customer signs</h2><p>Camera, or a link to a signing video.</p></div></header>
+      <div class="stage" id="cameraStage">
+        <video id="camera" autoplay muted playsinline aria-label="Camera preview"></video>
+        <div class="stage-empty" id="cameraEmpty">
+          <p class="stage-title">Camera is off</p>
+          <p>Turn it on and sign to the screen, or paste a video link below.</p>
+        </div>
+        <span class="live-tag" id="liveTag" hidden>● LIVE</span>
+      </div>
+      <div class="row">
+        <button id="cameraBtn" class="btn primary" type="button">Turn camera on</button>
+        <button id="realtimeBtn" class="btn" type="button" disabled>Start live signing</button>
+      </div>
+      <label class="field"><span>Or translate a signing video (public link)</span>
+        <span class="field-row"><input id="videoUrl" type="url" inputmode="url" placeholder="https://example.com/hello-in-asl.mp4">
+        <button id="translateBtn" class="btn" type="button">Translate</button></span>
+      </label>
+      <p class="hint" id="customerHint">Live signing streams your camera to Sign-Speak over WebRTC (IRIS 5 Glance). Video-link translation uses POST /sign/translations.</p>
+    </article>
+
+    <!-- Conversation -->
+    <article class="panel conversation" id="conversation" aria-labelledby="convH">
+      <header><span class="step">2</span><div><h2 id="convH">Conversation</h2><p>Both sides, in big type. Nothing is hidden.</p></div></header>
+      <div id="log" class="log" aria-live="polite" aria-label="Conversation log">
+        <div class="empty" id="logEmpty">
+          <p class="stage-title">No messages yet</p>
+          <p>Run the sample, sign to the camera, or tap a staff phrase. The whole conversation will appear here.</p>
+        </div>
+      </div>
+      <div class="row wrap">
+        <button id="exportBtn" class="btn" type="button">Download card (.txt)</button>
+        <button id="printBtn" class="btn" type="button">Print card</button>
+        <button id="clearBtn" class="btn ghost" type="button">Clear</button>
+      </div>
+      <p class="hint">The printed card is the takeaway: what was said, when, and what happens next — no app needed to keep it.</p>
+    </article>
+
+    <!-- Staff side -->
+    <article class="panel" aria-labelledby="staffH">
+      <header><span class="step">3</span><div><h2 id="staffH">Staff reply</h2><p>One tap, or type. The avatar signs it back.</p></div></header>
+      <div class="stage avatar-stage" id="avatarStage">
+        <video id="avatar" controls playsinline aria-label="Signing avatar video"></video>
+        <div class="stage-empty" id="avatarEmpty">
+          <p class="stage-title">Signing avatar</p>
+          <p id="avatarEmptyText">In live mode, the staff reply appears here as a signing avatar video (POST /sign/generations).</p>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Counter type" id="venueTabs"></div>
+      <div id="phrases" class="phrases"></div>
+      <label class="field"><span>Or type a reply</span>
+        <textarea id="staffText" rows="3" maxlength="1000" placeholder="Type what you want to say…"></textarea>
+      </label>
+      <label class="check"><input type="checkbox" id="plainToggle"> Plain English <span class="hint-inline">(local word swaps — not a translation service)</span></label>
+      <p class="preview" id="plainPreview" hidden></p>
+      <div class="row wrap">
+        <button id="signBackBtn" class="btn primary" type="button">Sign it back</button>
+        <button id="speakBtn" class="btn" type="button">Speak it</button>
+        <button id="addOnlyBtn" class="btn ghost" type="button">Add text only</button>
+      </div>
+      <audio id="speechAudio" controls hidden aria-label="Spoken reply audio"></audio>
+    </article>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <div class="cards">
+      <div class="card"><h3>Sign → text</h3><p>Live camera over WebRTC (<code>POST /realtime/calls</code>, IRIS 5 Glance) or a video link (<code>POST /sign/translations</code>) becomes text staff can read.</p></div>
+      <div class="card"><h3>Text → sign</h3><p>Staff phrases and typed replies become a signing avatar video (<code>POST /sign/generations</code>), with optional speech (<code>POST /audio/speech</code>).</p></div>
+      <div class="card"><h3>Built for counters</h3><p>Preset phrases for clinic, pharmacy, transit and government desks, big type, a printable conversation card, and no account for the customer.</p></div>
+    </div>
+    <p class="honest">Honest limits: sign recognition is ASL via Sign-Speak; accuracy depends on lighting, framing and the model. Sample text is always labelled SAMPLE. Veyra does not store conversations on a server.</p>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Veyra</strong> — built for the Sign-Speak IRIS 5 Hackathon by Aaryan Singh. Sign recognition &amp; avatar: <a href="https://docs.sign-speak.com/">Sign-Speak API</a>.</p>
+</footer>
+
+<dialog id="settings" aria-labelledby="settingsH">
+  <form method="dialog">
+    <h2 id="settingsH">Settings</h2>
+    <p id="serverKeyState" class="hint">Checking server key…</p>
+    <label class="field"><span>Your own Sign-Speak API key (only if the server has none)</span>
+      <input id="byoKey" type="password" autocomplete="off" placeholder="Paste key — stored only in this browser">
+    </label>
+    <p class="hint">Stored in this browser's localStorage only. It is sent to this app's server proxy per request and never logged or saved there.</p>
+    <div class="row">
+      <button id="saveKeyBtn" class="btn primary" type="button">Save key</button>
+      <button id="removeKeyBtn" class="btn ghost" type="button">Remove key</button>
+      <button class="btn" value="close">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<pre id="printCard" aria-hidden="true"></pre>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
