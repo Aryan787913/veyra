@@ -63,6 +63,8 @@ Render free web service via the included `render.yaml`:
 
 Note: Render free services sleep when idle; the first judge visit may take ~30s to wake. The sample button works as soon as the page loads.
 
+**Static fallback (sample mode only):** `.github/workflows/pages.yml` deploys `public/` to GitHub Pages on push to `main` (enable Pages → Source: GitHub Actions once). A static host has no `/api` proxy and must never hold the API key, so on `*.github.io` the app labels itself “Sample mode — static demo”, skips the health check, and live buttons explain that live mode needs the server deploy. Judges can always run the full labelled sample there, even if the Render service is asleep or down.
+
 ## Architecture
 
 ```mermaid

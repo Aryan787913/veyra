@@ -43,6 +43,51 @@ Placeholders to fill at submit time: `[LIVE_URL]`, `[VIDEO_URL]`, `[REPO_URL]`, 
 **What should we improve?**
 > We could not read the docs subpages for generations/speech/realtime request and response shapes in our fetch, so we had to code defensively and mark those paths unverified. A single-page OpenAPI/llms.txt reference with example responses for every endpoint would remove that guesswork. A sandbox key with canned responses would also help hackathon teams test before credit activation.
 
+## Submission-ready fields (added 30 Dec 2026 — paste-ready, counts verified)
+
+Use these where the form asks for title/tagline/description/tech/challenges/AI disclosure; the drafted form fields above remain the primary text. All counts ≤1000 chars.
+
+**Title:** Veyra — the two-way counter
+
+**Tagline** (157 chars):
+> Sign in, sign back, take the card home — a two-way counter where a Deaf customer signs, staff read it as big text, and a signing avatar signs the reply back.
+
+**Description** (604 chars):
+> Veyra is a two-way counter for clinics, pharmacies, transit and government desks. The customer signs to a camera (or a signing-video link is translated) and staff read it as big, clear text. Staff tap a venue preset phrase or type a reply, and a Sign-Speak signing avatar signs it back, with optional speech. The whole conversation prints or downloads as a takeaway card. No customer account, no app install. A clearly labelled 30-second sample mode shows the full flow with no camera and no key; live mode calls the real Sign-Speak IRIS 5 API through a server proxy so the key never reaches the browser.
+
+**Tech stack / how it was built** (662 chars):
+> Vanilla HTML/CSS/JS front end (no framework, no build step) + zero-dependency Node 18 server that serves the app and proxies Sign-Speak calls. Sign-to-text: POST /v1/sign/translations (model iris.5.glance) for video links and POST /v1/realtime/calls (WebRTC) for live camera. Text-to-sign: POST /v1/sign/generations for the avatar; POST /v1/audio/speech for optional spoken replies; 202 background jobs are polled to completion. Accessibility: big-type log, bigger-text toggle, focus rings, prefers-reduced-motion, mobile layout. 7 automated tests (npm test). Deployed free on Render (live) with a GitHub Pages static fallback that runs the labelled sample only.
+
+**Challenges** (713 chars):
+> The hardest part was honesty under uncertainty. The docs endpoint map and the translations example were readable, but the exact request/response shapes for generations, speech and realtime were not readable in our docs fetch. Instead of inventing certainty, we reused the documented envelope style, parsed responses tolerantly (direct, nested and segment shapes), marked every unverified path UNVERIFIED in code and README, and made sample mode clearly labelled so the demo never fakes a translation or an avatar. The second challenge was keeping the API key out of the browser on a free deploy: a zero-dependency Node proxy holds the key server-side, with an optional visitor key kept only in their localStorage.
+
+**AI disclosure / new-work statement** (357 chars):
+> Veyra was started on 29 December 2026 for this hackathon and built from scratch by Aaryan Singh (solo) with AI assistance, disclosed here and in the README. No earlier project was reused. The sample conversation text was written for the demo and is labelled SAMPLE in the app; it is not a real translation. No users, results or accuracy numbers are claimed.
+
+## Demo video — recording steps & blockers (checked 30 Dec 2026)
+
+Script timing verified: DEMO-SCRIPT.md timeline ends at 1:20; voiceover is 115 words ≈ 49s at 140 wpm (≈58s at 120 wpm), so with screen actions it lands 60–90s — well under the 3:00 cap.
+
+Exact recording steps:
+1. Pre-warm the live URL (Render free tier sleeps ~30s) and run the sample once end-to-end; check the mode pill reads correctly for the deploy being filmed.
+2. If a Sign-Speak key is active: pre-test the exact signing-video link (Translate) and one clinic preset phrase (avatar) off-camera; only film live segments that just succeeded. Never edit in a fake result.
+3. Record 1080p screen + voiceover (or captions) following the DEMO-SCRIPT.md table; live URL visible at start and end; no third-party copyrighted material.
+4. Export, watch it fully, check audio/captions and that on-screen links are correct; upload public/unlisted to YouTube/Vimeo; paste the link as `[VIDEO_URL]` here and in README.
+
+Blockers:
+- **Sign-Speak API key: BLOCKED on Aaryan's portal sign-in.** Until the key exists and live calls are tested on the deployed URL, the video must use the honest sample-mode path: film the labelled SAMPLE flow, say live mode calls the real API, and do not show or imply a live translation/avatar. DEMO-SCRIPT.md segments 0:20–0:55 then become sample-log narration (staff phrase tap shows text-only note).
+- Realtime camera flow is UNVERIFIED (SDP/event shapes not readable in docs fetch): only claim/show live camera if it demonstrably works on camera that day; otherwise demo video-link translation only (or sample only, per above).
+- `[LIVE_URL]` / `[REPO_URL]` / `[VIDEO_URL]` / `[EMAIL]` still to fill at submit time; entry is final once submitted.
+
+## Verification log — 30 Dec 2026 (local, no sign-in, no submit)
+
+- `npm test`: **7 pass / 0 fail** (venues, plainEnglish, transcript sample labelling, extractText/MediaUrl/JobRef, server health/homepage/validation/no-key honesty).
+- Node server locally: `GET /` 200, `/styles.css` 200, `/app.js` 200, `/logic.js` 200, `/api/health` 200 (`serverKey:false`, model `iris.5.glance`); no-key translate → 503 `no_api_key` with sample-mode guidance; bad video URL → 400. Friendly errors, no crash.
+- Static (Pages-like) serve of `public/`: `/`, CSS, JS all 200; asset refs in index.html are relative (`styles.css`, `logic.js`, `app.js`) so a project subpath works; `/api/health` 404s on a static host — fixed by detecting `*.github.io`, skipping the health fetch, labelling the pill “Sample mode — static demo”, and making live buttons explain live needs the server deploy. Sample mode makes no API calls and every sample message carries a SAMPLE tag; avatar area states sample mode never fakes an avatar.
+- Secrets scan: no secret-like strings in repo; key only via `SIGN_SPEAK_API_KEY` env or visitor localStorage; `.github/workflows/pages.yml` added to deploy `public/` to Pages (YAML validated) — parent to push + enable Pages (Source: GitHub Actions) once.
+- UI check (headless Firefox screenshots, desktop 1280 + 390px): desktop clean; 390px topbar squeezed the logo/subtitle — fixed (flex-none logo/brand, nowrap subtitle, wrap + tighter padding ≤560px) and re-verified at 390px: logo square, subtitle one line, pill resolved to “Sample mode — add a key for live”. Hero appears faded in instant screenshots only because the 0.5s rise-in animation is mid-flight; settled state is full opacity. Reduced-motion, focus rings, 44px targets already in CSS.
+- API-unverified parts remain honestly marked UNVERIFIED in server.js/app.js/README (generations/speech/realtime bodies + response/SDP shapes); translations shape is the verified one.
+
 ## Judging-criteria proof map
 
 - **Impact on the Deaf community (30%)** — real counter problem, preset venue phrases, printable takeaway card, no customer account. Honest limit stated: not an interpreter substitute.
