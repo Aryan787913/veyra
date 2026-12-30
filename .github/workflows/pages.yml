@@ -1,0 +1,30 @@
+# GitHub Pages fallback: serves public/ as a static, sample-mode-only demo.
+# Live mode needs the Node proxy (Render, see README) — a static host has no
+# /api routes and must never hold the Sign-Speak key. The app detects
+# *.github.io and labels itself "Sample mode — static demo".
+name: Deploy sample demo to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
