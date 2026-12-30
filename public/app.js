@@ -7,7 +7,12 @@ const KEY_STORE = 'veyra.signSpeakKey';
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 4200); }
 function now() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
 function byoKey() { try { return localStorage.getItem(KEY_STORE) || ''; } catch { return ''; } }
-function liveAvailable() { return state.serverKey || Boolean(byoKey()); }
+// Static hosts (GitHub Pages) have no /api proxy, so live mode cannot run
+// there. Sample mode is the honest demo on a static host; live mode needs
+// the Node server deploy (Render, see README).
+const STATIC_HOST = /\.github\.io$/.test(location.hostname);
+const NO_LIVE_MSG = 'This static demo runs Sample mode only. Live mode needs the server deploy (see README).';
+function liveAvailable() { return !STATIC_HOST && (state.serverKey || Boolean(byoKey())); }
 
 async function api(path, opts) {
   const headers = Object.assign({}, (opts && opts.headers) || {});
@@ -120,7 +125,7 @@ async function signBack() {
   const text = staffReplyText();
   if (!text) { toast('Type or tap a staff reply first.'); return; }
   addMessage('staff', text, { note: liveAvailable() ? 'signing avatar requested' : 'text only — no API key yet' });
-  if (!liveAvailable()) { toast('Shown as big text. Add a Sign-Speak key in Settings for the signing avatar.'); return; }
+  if (!liveAvailable()) { toast(STATIC_HOST ? NO_LIVE_MSG : 'Shown as big text. Add a Sign-Speak key in Settings for the signing avatar.'); return; }
   const btn = $('signBackBtn'); btn.disabled = true; btn.textContent = 'Generating avatar…';
   try {
     const { data } = await postJson('/api/sign-generate', { text });
@@ -143,7 +148,7 @@ $('addOnlyBtn').addEventListener('click', () => {
 $('speakBtn').addEventListener('click', async () => {
   const text = staffReplyText();
   if (!text) { toast('Type or tap a staff reply first.'); return; }
-  if (!liveAvailable()) { toast('Speech needs a Sign-Speak key (Settings). Text is already on screen.'); return; }
+  if (!liveAvailable()) { toast(STATIC_HOST ? NO_LIVE_MSG : 'Speech needs a Sign-Speak key (Settings). Text is already on screen.'); return; }
   const btn = $('speakBtn'); btn.disabled = true; btn.textContent = 'Speaking…';
   try {
     const r = await postJson('/api/speech', { text });
@@ -162,7 +167,7 @@ $('speakBtn').addEventListener('click', async () => {
 $('translateBtn').addEventListener('click', async () => {
   const videoUrl = $('videoUrl').value.trim();
   if (!/^https?:\/\//.test(videoUrl)) { toast('Paste a public https link to a signing video.'); return; }
-  if (!liveAvailable()) { toast('Live translation needs a Sign-Speak key (Settings). Sample mode works without one.'); return; }
+  if (!liveAvailable()) { toast(STATIC_HOST ? NO_LIVE_MSG : 'Live translation needs a Sign-Speak key (Settings). Sample mode works without one.'); return; }
   const btn = $('translateBtn'); btn.disabled = true; btn.textContent = 'Translating…';
   try {
     const { data } = await postJson('/api/sign-translate', { videoUrl });
@@ -191,7 +196,7 @@ $('cameraBtn').addEventListener('click', async () => {
 
 $('realtimeBtn').addEventListener('click', async () => {
   if (!state.stream) { toast('Turn the camera on first.'); return; }
-  if (!liveAvailable()) { toast('Live signing needs a Sign-Speak key (Settings).'); return; }
+  if (!liveAvailable()) { toast(STATIC_HOST ? NO_LIVE_MSG : 'Live signing needs a Sign-Speak key (Settings).'); return; }
   const btn = $('realtimeBtn'); btn.disabled = true; btn.textContent = 'Connecting…';
   try {
     // UNVERIFIED flow: docs confirm POST /realtime/calls streams a browser
@@ -252,13 +257,17 @@ $('textSizeBtn').addEventListener('click', (e) => {
 
 function refreshMode() {
   const pill = $('modePill');
-  if (state.serverKey) { pill.textContent = '● Live mode (server key)'; pill.classList.add('live'); }
+  if (STATIC_HOST) { pill.textContent = 'Sample mode — static demo'; pill.classList.remove('live'); }
+  else if (state.serverKey) { pill.textContent = '● Live mode (server key)'; pill.classList.add('live'); }
   else if (byoKey()) { pill.textContent = '● Live mode (your key)'; pill.classList.add('live'); }
   else { pill.textContent = 'Sample mode — add a key for live'; pill.classList.remove('live'); }
-  $('serverKeyState').textContent = state.serverKey
-    ? 'The server already has a Sign-Speak key. You do not need to add one.'
-    : 'The server has no key yet. Add your own below, or use Sample mode.';
+  $('serverKeyState').textContent = STATIC_HOST
+    ? 'This is the static demo (no server), so live mode and keys do not apply here. Run the sample, or use the server deploy for live mode.'
+    : state.serverKey
+      ? 'The server already has a Sign-Speak key. You do not need to add one.'
+      : 'The server has no key yet. Add your own below, or use Sample mode.';
 }
 
-fetch('/api/health').then((r) => r.json()).then((h) => { state.serverKey = Boolean(h.serverKey); refreshMode(); }).catch(refreshMode);
+if (STATIC_HOST) refreshMode();
+else fetch('/api/health').then((r) => { if (!r.ok) throw new Error('no health'); return r.json(); }).then((h) => { state.serverKey = Boolean(h.serverKey); refreshMode(); }).catch(refreshMode);
 renderVenues();
