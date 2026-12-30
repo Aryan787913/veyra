@@ -4,6 +4,8 @@
 
 Built for the [Sign-Speak IRIS 5 Hackathon](https://www.sign-speak.com/hackathon) by Aaryan Singh (solo). All-new project, built 29 Dec 2026.
 
+> **Live demo:** https://veyra-apuw.onrender.com (sample + bring-your-own-key live mode) · **Static fallback:** https://aryan787913.github.io/veyra/ (labelled sample only) · **Demo video (68s):** https://youtu.be/qwC8gMBa9-s
+>
 > **Try it in 30 seconds:** open the demo link and press **“Run the 30-second sample.”** No camera, no key, no account. Sample text is labelled SAMPLE everywhere it appears — it never pretends to be a live translation or a real avatar.
 
 ## The problem

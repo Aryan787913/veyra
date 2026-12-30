@@ -2,12 +2,12 @@
 
 Hackathon: https://www.sign-speak.com/hackathon · Submit by 31 Dec 2026, 11:59 PM ET (= 1 Jan 2027, 10:29 AM IST). Internal target: submit 31 Dec evening IST. Judging 1–5 Jan 2027; prototype must stay live/free for judges through 5 Jan 2027. Entry is final once submitted — check every field before sending.
 
-Placeholders to fill at submit time: `[LIVE_URL]`, `[VIDEO_URL]`, `[REPO_URL]`, `[EMAIL]`. Character counts verified ≤1000 where the form limits.
+Placeholders to fill at submit time: `https://veyra-apuw.onrender.com`, `https://youtu.be/qwC8gMBa9-s`, `https://github.com/Aryan787913/veyra`, `[EMAIL]`. Character counts verified ≤1000 where the form limits.
 
 ## Form fields (drafted)
 
 **Your name:** Aaryan Singh
-**Email:** [EMAIL — the registered hackathon email]
+**Email:** axhhed@gmail.com
 **Team name:** *(leave blank — solo)*
 **Collaborators:** *(leave blank)*
 **Project name:** Veyra — the two-way counter
@@ -22,17 +22,17 @@ Placeholders to fill at submit time: `[LIVE_URL]`, `[VIDEO_URL]`, `[REPO_URL]`, 
 > All of it is new. Veyra was started on 29 December 2026 for this hackathon and built from scratch: the counter web app, the Node API proxy, the venue preset phrases, the conversation log and printable card, the sample mode, and all Sign-Speak integration code. No earlier project was reused. It was written with AI assistance, disclosed here and in the README. The sample conversation text was written for the demo and is labelled SAMPLE inside the app; it is not presented as a real translation.
 
 **Working prototype:**
-> [LIVE_URL] — free, no account. Press “Run the 30-second sample” for the full flow with labelled sample text, or use live mode: paste a public signing-video link to translate, turn on the camera for live signing, and tap a staff phrase to generate the signing avatar. Available through 5 January 2027. Local run: `npm start` (Node 18+, no dependencies), see README.
+> https://veyra-apuw.onrender.com — free, no account. Press “Run the 30-second sample” for the full flow with labelled sample text, or use live mode: paste a public signing-video link to translate, turn on the camera for live signing, and tap a staff phrase to generate the signing avatar. Available through 5 January 2027. Local run: `npm start` (Node 18+, no dependencies), see README.
 
-**Demo video:** [VIDEO_URL] — YouTube/Vimeo, ≤3 minutes (script targets 60–90s, see DEMO-SCRIPT.md).
+**Demo video:** https://youtu.be/qwC8gMBa9-s — YouTube/Vimeo, ≤3 minutes (script targets 60–90s, see DEMO-SCRIPT.md).
 
 **How is Sign-Speak's technology integrated?** (≤1000 chars)
 > A zero-dependency Node server proxies every call so the API key never reaches the browser (key from server env, or a visitor's own key kept in their localStorage). Sign-to-text: POST /v1/sign/translations with model iris.5.glance for video links, and POST /v1/realtime/calls (WebRTC) for live camera signing. Text-to-sign: POST /v1/sign/generations turns staff phrases and typed replies into the signing avatar video. POST /v1/audio/speech provides the optional spoken reply. Background jobs (202) are polled until text or media returns. Verified against docs.sign-speak.com and the homepage example on 29 Dec 2026; exact bodies for generations/speech/realtime were not readable in the docs fetch, so those use the documented envelope style with tolerant response parsing, marked UNVERIFIED in code and README.
 
 **Technical verification:** (≤1000 chars)
-> Public repository: [REPO_URL]. It contains the full app (server.js proxy + public/ front end), 7 passing tests (`npm test`, no dependencies), README with architecture and verified-vs-unverified API notes, and render.yaml for the live deploy. The live demo at [LIVE_URL] runs the same code; API usage on the hackathon key will show translations/generations calls from judge testing. Sample mode is clearly labelled and makes no API calls, so live usage is distinguishable from demo clicks.
+> Public repository: https://github.com/Aryan787913/veyra. It contains the full app (server.js proxy + public/ front end), 7 passing tests (`npm test`, no dependencies), README with architecture and verified-vs-unverified API notes, and render.yaml for the live deploy. The live demo at https://veyra-apuw.onrender.com runs the same code; API usage on the hackathon key will show translations/generations calls from judge testing. Sample mode is clearly labelled and makes no API calls, so live usage is distinguishable from demo clicks.
 
-**Code repository link:** [REPO_URL]
+**Code repository link:** https://github.com/Aryan787913/veyra
 
 **Product feedback — How easy was the API to use?**
 > The endpoint map on docs.sign-speak.com is clear: one table shows exactly which endpoint does what, and the model comparison (glimpse/glance/view/gaze with BLEURT and latency) made picking iris.5.glance for realtime easy.
@@ -72,12 +72,12 @@ Exact recording steps:
 1. Pre-warm the live URL (Render free tier sleeps ~30s) and run the sample once end-to-end; check the mode pill reads correctly for the deploy being filmed.
 2. If a Sign-Speak key is active: pre-test the exact signing-video link (Translate) and one clinic preset phrase (avatar) off-camera; only film live segments that just succeeded. Never edit in a fake result.
 3. Record 1080p screen + voiceover (or captions) following the DEMO-SCRIPT.md table; live URL visible at start and end; no third-party copyrighted material.
-4. Export, watch it fully, check audio/captions and that on-screen links are correct; upload public/unlisted to YouTube/Vimeo; paste the link as `[VIDEO_URL]` here and in README.
+4. Export, watch it fully, check audio/captions and that on-screen links are correct; upload public/unlisted to YouTube/Vimeo; paste the link as `https://youtu.be/qwC8gMBa9-s` here and in README.
 
 Blockers:
 - **Sign-Speak API key: BLOCKED on Aaryan's portal sign-in.** Until the key exists and live calls are tested on the deployed URL, the video must use the honest sample-mode path: film the labelled SAMPLE flow, say live mode calls the real API, and do not show or imply a live translation/avatar. DEMO-SCRIPT.md segments 0:20–0:55 then become sample-log narration (staff phrase tap shows text-only note).
 - Realtime camera flow is UNVERIFIED (SDP/event shapes not readable in docs fetch): only claim/show live camera if it demonstrably works on camera that day; otherwise demo video-link translation only (or sample only, per above).
-- `[LIVE_URL]` / `[REPO_URL]` / `[VIDEO_URL]` / `[EMAIL]` still to fill at submit time; entry is final once submitted.
+- `https://veyra-apuw.onrender.com` / `https://github.com/Aryan787913/veyra` / `https://youtu.be/qwC8gMBa9-s` / `[EMAIL]` still to fill at submit time; entry is final once submitted.
 
 ## Verification log — 30 Dec 2026 (local, no sign-in, no submit)
 
@@ -100,7 +100,7 @@ Blockers:
 
 - [ ] API key activated; live translation + avatar generation tested end-to-end on the deployed URL
 - [ ] Unverified endpoint shapes confirmed against live responses; README updated if they differ
-- [ ] Repo public, README links filled ([LIVE_URL]/[VIDEO_URL]), no secrets in history
+- [ ] Repo public, README links filled (https://veyra-apuw.onrender.com/https://youtu.be/qwC8gMBa9-s), no secrets in history
 - [ ] Demo video ≤3 min, public/unlisted, links on screen correct
 - [ ] Live URL opens in a private window; sample runs; wake-up delay noted
 - [ ] Submit 31 Dec evening IST (≥6h before deadline); screenshot the confirmation
